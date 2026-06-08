@@ -15,6 +15,12 @@ namespace Seyren.System.Abilities
         public Vector3? start;
         public Vector3? end;
         public Dictionary<string, IVisualEffect> visualEffects = new Dictionary<string, IVisualEffect>();
+        /// <summary>
+        /// Per-cast modifiers applied at execution time. Only modifiers in this list are applied for this cast.
+        /// This allows different cast instances of the same ability to apply different modifiers without affecting
+        /// ability-level modifier configuration.
+        /// </summary>
+        public List<IAbilityGraphModifier> modifiers = new List<IAbilityGraphModifier>();
     }
 
 }

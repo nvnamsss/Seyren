@@ -35,14 +35,6 @@ namespace Seyren.System.Abilities
         }
 
         /// <summary>
-        /// Clears all modifiers. Use this before AddModifier() to avoid stacking modifiers across multiple casts.
-        /// </summary>
-        public void ClearModifiers()
-        {
-            _modifiers.Clear();
-        }
-
-        /// <summary>
         /// Appends a VFX handler to the chain. Handlers are consulted in registration order;
         /// the first handler that returns a non-null / true result wins for that event.
         /// </summary>
@@ -100,9 +92,19 @@ namespace Seyren.System.Abilities
 
             AbilityGraph graph = BuildGraph(data);
 
+            // Apply ability-level modifiers (configured at ability creation time)
             for (int i = 0; i < _modifiers.Count; i++)
             {
                 graph = _modifiers[i].Apply(graph, data);
+            }
+
+            // Apply per-cast modifiers (passed in context, only affect this cast)
+            if (data.modifiers != null && data.modifiers.Count > 0)
+            {
+                for (int i = 0; i < data.modifiers.Count; i++)
+                {
+                    graph = data.modifiers[i].Apply(graph, data);
+                }
             }
 
             var graphContext = new AbilityGraphContext(data, universe);
