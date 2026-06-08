@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Seyren.System.Common;
+using Seyren.System.Units;
 
 namespace Seyren.System.Abilities
 {
@@ -41,6 +42,9 @@ namespace Seyren.System.Abilities
             {
                 return (null, AbilityNotFound);
             }
+
+            if (data.target != null && (data.target.ObjectStatus & ObjectStatus.SpellImmune) != 0)
+                return (null, new Error("target is spell immune"));
 
             Ability ability = abilities[id.ToString()];
             var (instance, error) = ability.Cast(data);

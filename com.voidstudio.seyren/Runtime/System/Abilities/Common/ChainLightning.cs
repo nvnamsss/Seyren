@@ -20,7 +20,7 @@ namespace Seyren.System.Abilities.Common
             Caster = caster;
         }
 
-        public void Tick(float deltaTime) { AliveTime += deltaTime; }
+        public void Tick(ITime time) { AliveTime += time.DeltaTime; }
 
         public void Cancel() { IsActive = false; }
     }

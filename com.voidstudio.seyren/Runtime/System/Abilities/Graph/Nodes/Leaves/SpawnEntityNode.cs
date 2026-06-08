@@ -1,5 +1,6 @@
 using System;
 using Seyren.Projectiles;
+using Seyren.Universe;
 
 namespace Seyren.System.Abilities
 {
@@ -27,7 +28,7 @@ namespace Seyren.System.Abilities
             _entityKey = entityKey;
         }
 
-        public NodeState Tick(AbilityGraphContext context, float deltaTime)
+        public NodeState Tick(AbilityGraphContext context, ITime time)
         {
             if (_fired) return NodeState.Success;
 
@@ -39,11 +40,6 @@ namespace Seyren.System.Abilities
             // Notify VFX chain that an entity was spawned.
             if (_entityKey != null)
                 context.OnEntitySpawnedCallback?.Invoke(_entityKey, entity);
-
-            // Wire OnEntityCompletedCallback for projectile entities so VFX
-            // can react when the projectile hits or expires.
-            if (entity is IProjectile proj && _entityKey != null)
-                proj.OnCompleted += _ => context.OnEntityCompletedCallback?.Invoke(_entityKey, entity);
 
             _fired = true;
             return NodeState.Success;

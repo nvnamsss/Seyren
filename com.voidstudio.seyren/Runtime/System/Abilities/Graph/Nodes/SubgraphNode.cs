@@ -1,3 +1,5 @@
+using Seyren.Universe;
+
 namespace Seyren.System.Abilities
 {
     /// <summary>
@@ -15,12 +17,12 @@ namespace Seyren.System.Abilities
             _childGraph = childGraph;
         }
 
-        public NodeState Tick(AbilityGraphContext context, float deltaTime)
+        public NodeState Tick(AbilityGraphContext context, ITime time)
         {
             if (_childInstance == null)
                 _childInstance = new AbilityGraphInstance(_childGraph, context);
 
-            _childInstance.Tick(deltaTime);
+            _childInstance.Tick(time);
 
             return _childInstance.IsActive ? NodeState.Running : NodeState.Success;
         }

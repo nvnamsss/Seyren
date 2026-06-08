@@ -1,3 +1,5 @@
+using Seyren.Universe;
+
 namespace Seyren.System.Abilities
 {
     /// <summary>
@@ -27,12 +29,12 @@ namespace Seyren.System.Abilities
             return new SelectorNode(updated);
         }
 
-        public NodeState Tick(AbilityGraphContext context, float deltaTime)
+        public NodeState Tick(AbilityGraphContext context, ITime time)
         {
             if (_currentIndex >= _children.Length)
                 return NodeState.Failure;
 
-            NodeState result = _children[_currentIndex].Tick(context, deltaTime);
+            NodeState result = _children[_currentIndex].Tick(context, time);
 
             if (result == NodeState.Success)
                 return NodeState.Success;

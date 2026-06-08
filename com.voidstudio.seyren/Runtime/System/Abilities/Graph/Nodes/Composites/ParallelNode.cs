@@ -1,3 +1,5 @@
+using Seyren.Universe;
+
 namespace Seyren.System.Abilities
 {
     /// <summary>
@@ -47,7 +49,7 @@ namespace Seyren.System.Abilities
             return new ParallelNode(_policy, updated);
         }
 
-        public NodeState Tick(AbilityGraphContext context, float deltaTime)
+        public NodeState Tick(AbilityGraphContext context, ITime time)
         {
             int completedCount = 0;
             int failedCount = 0;
@@ -60,7 +62,7 @@ namespace Seyren.System.Abilities
                     continue;
                 }
 
-                NodeState result = _children[i].Tick(context, deltaTime);
+                NodeState result = _children[i].Tick(context, time);
 
                 if (result == NodeState.Success)
                 {

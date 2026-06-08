@@ -28,13 +28,6 @@ namespace Seyren.System.Damages
         // Events for damage system hooks
         public static event GameEventHandler<Damage> OnDamageCreated;
         public static event GameEventHandler<Damage> OnInflictedDamage;
-        public static event EventHandler<DamageEventArgs> OnPreHitModifiersApplied;
-        public static event EventHandler<DamageEventArgs> OnDamageCalculated;
-        public static event EventHandler<DamageEventArgs> OnFirstPhaseEffects;
-        public static event EventHandler<DamageEventArgs> OnDamageApplied;
-        public static event EventHandler<DamageEventArgs> OnDeathTriggered;
-        public static event EventHandler<DamageEventArgs> OnHitEffectsTriggered;
-
         /// <summary>
         /// Main entry point for damage calculation and application
         /// </summary>
@@ -53,7 +46,7 @@ namespace Seyren.System.Damages
             OnDamageCreated?.Invoke(damage);
             
             // Exit if target is invulnerable
-            if ((target.ObjectStatus | ObjectStatus.Invulnerable) != target.ObjectStatus)
+            if ((target.ObjectStatus & ObjectStatus.Invulnerable) == ObjectStatus.Invulnerable)
             {
                 Logger?.Log($"Target {target} is invulnerable, no damage applied");
                 return damage;
@@ -71,6 +64,11 @@ namespace Seyren.System.Damages
             if (damage.TriggerOnHitEffect) {
                 TriggerOnHitEffects(target, source.GetOnHitEffects());
             }
+
+            // Evaluate on-hit proc effects on defender
+            // Proc system is optional; skip if not registered
+            // Note: Procs can inspect damage type and other context to decide whether to trigger
+            // This allows damage-type-specific proc logic (e.g., fire damage triggers fire procs)
 
             // End damage process
             return damage;

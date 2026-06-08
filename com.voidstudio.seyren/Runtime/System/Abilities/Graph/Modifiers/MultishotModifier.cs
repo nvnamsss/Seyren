@@ -1,4 +1,5 @@
 using Seyren.Projectiles;
+using Seyren.Universe;
 using UnityEngine;
 
 namespace Seyren.System.Abilities
@@ -173,13 +174,13 @@ namespace Seyren.System.Abilities
 
             public IsolatedBranchNode(IAbilityNode root) { _root = root; }
 
-            public NodeState Tick(AbilityGraphContext context, float deltaTime)
+            public NodeState Tick(AbilityGraphContext context, ITime time)
             {
                 // Fork once on first tick; reuse the same fork for every subsequent tick.
                 if (_branchContext == null)
                     _branchContext = context.Fork();
 
-                NodeState result = _root.Tick(_branchContext, deltaTime);
+                NodeState result = _root.Tick(_branchContext, time);
 
                 // When this branch finishes, bubble "cancel" to the parent context so
                 // that outer modifiers (e.g. ExplosionModifier's OnExpireEventNode)
