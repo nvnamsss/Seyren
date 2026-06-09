@@ -8,7 +8,10 @@ namespace Seyren.Tests.Algorithms
 {
     public class TestItem : ICoordinate, IObject
     {
-        public string ID => id;
+        private int _id;
+        private string _refId;
+        public int ID => _id;
+        public string RefID => _refId;
         public Vector3 Location { get; set; }
         public Vector3 Size { get; set; }
 
@@ -23,7 +26,6 @@ namespace Seyren.Tests.Algorithms
 
         public bool IsActive =>true;
         
-        private string id;
         private ObjectStatus _objectStatus = ObjectStatus.None; // Default to active
 
         public TestItem(Vector3 location, Vector3 size)
@@ -31,7 +33,8 @@ namespace Seyren.Tests.Algorithms
             // format: test_uuid
             Guid myuuid = Guid.NewGuid();
             string myuuidAsString = myuuid.ToString();
-            this.id = $"test_{myuuidAsString}";
+            _refId = $"test_{myuuidAsString}";
+            _id = myuuidAsString.GetHashCode();
             Location = location;
             Size = size;
         }

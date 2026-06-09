@@ -382,7 +382,7 @@ namespace Seyren.Tests.System
         {
             // Act & Assert
             Assert.IsFalse(inventory.ContainsItem(smallItem.ID, 1));
-            Assert.IsFalse(inventory.ContainsItem("non_existent", 1));
+            Assert.IsFalse(inventory.ContainsItem(-1, 1));
         }
 
         [Test]
@@ -451,7 +451,7 @@ namespace Seyren.Tests.System
         {
             // Act & Assert
             Assert.AreEqual(-1, inventory.FindItemSlot(smallItem));
-            Assert.AreEqual(-1, inventory.FindItemSlot("non_existent"));
+            Assert.AreEqual(-1, inventory.FindItemSlot(-1));
         }
 
         [Test]
@@ -748,7 +748,10 @@ namespace Seyren.Tests.System
     /// </summary>
     public class MockItem : IItem
     {
-        public string ID { get; set; }
+        private int _id;
+        private string _refId;
+        public int ID { get => _id; set => _id = value; }
+        public string RefID { get => _refId; set => _refId = value; }
         public string TypeId { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
@@ -760,7 +763,8 @@ namespace Seyren.Tests.System
 
         public MockItem(string id, string name, int width, int height, int maxStack, int count, string typeId = null)
         {
-            ID = id;
+            _id = id.GetHashCode(); // Use hash of string ID for backward compat
+            _refId = id; // Keep original string as RefID
             TypeId = typeId ?? id; // Use ID as TypeId if not provided
             Name = name;
             Description = $"Mock item: {name}";
@@ -782,7 +786,8 @@ namespace Seyren.Tests.System
         /// <returns>A new IItem instance with the same properties but unique ID</returns>
         public IItem Clone()
         {
-            return new MockItem(Guid.NewGuid().ToString(), Name, Width, Height, MaxStack, Count, TypeId)
+            var newRefId = Guid.NewGuid().ToString();
+            return new MockItem(newRefId, Name, Width, Height, MaxStack, Count, TypeId)
             {
                 Description = this.Description,
                 Rarity = this.Rarity
