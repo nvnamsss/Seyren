@@ -150,14 +150,14 @@ namespace Seyren.System.Inventory
         /// </summary>
         /// <param name="itemId">Item ID to remove</param>
         /// <returns>Detailed result of the remove operation</returns>
-        AddItemResult RemoveItem(string itemId);
+        AddItemResult RemoveItem(int itemId);
         
         /// <summary>
         /// Check if inventory contains item by ID
         /// </summary>
         /// <param name="itemId">Item ID to check</param>
         /// <returns>True if inventory contains the item</returns>
-        bool ContainsItem(string itemId);
+        bool ContainsItem(int itemId);
         
         /// <summary>
         /// Get total quantity of specific item
@@ -192,7 +192,7 @@ namespace Seyren.System.Inventory
         /// </summary>
         /// <param name="itemId">Item ID to find</param>
         /// <returns>Slot index, or -1 if not found</returns>
-        int FindItemSlot(string itemId);
+        int FindItemSlot(int itemId);
         
         /// <summary>
         /// Find all slots containing items of specific type
@@ -300,7 +300,7 @@ namespace Seyren.System.Inventory
         [Serializable]
         public class ItemStackData
         {
-            public string itemId;
+            public int itemId;
             public int quantity;
         }
     }
