@@ -86,8 +86,8 @@ namespace Seyren.System.Displacement
         /// <summary>Fired when a displacement effect ends (naturally or via <see cref="Remove"/>).</summary>
         public event Action<IUnit> OnDisplacementEnded;
 
-        private readonly Dictionary<string, DisplacementInstance> _active =
-            new Dictionary<string, DisplacementInstance>();
+        private readonly Dictionary<int, DisplacementInstance> _active =
+            new Dictionary<int, DisplacementInstance>();
 
         private readonly IDisplacementMotion _defaultMotion;
 
@@ -171,20 +171,20 @@ namespace Seyren.System.Displacement
         {
             if (_active.Count == 0) return;
 
-            List<string> toRemove = null;
+            List<int> toRemove = null;
 
             foreach (DisplacementInstance inst in _active.Values)
             {
                 inst.motion.Apply(time, inst.data);
                 if (!inst.data.active)
                 {
-                    if (toRemove == null) toRemove = new List<string>();
+                    if (toRemove == null) toRemove = new List<int>();
                     toRemove.Add(inst.data.target.ID);
                 }
             }
 
             if (toRemove == null) return;
-            foreach (string id in toRemove)
+            foreach (int id in toRemove)
             {
                 if (_active.TryGetValue(id, out DisplacementInstance inst))
                 {

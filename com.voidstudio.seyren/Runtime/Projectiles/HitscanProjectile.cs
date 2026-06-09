@@ -16,7 +16,8 @@ namespace Seyren.Projectiles
         public LayerMask hitLayers = Physics.DefaultRaycastLayers;
 
         private string _type = "HitScan";
-        private string _id = Guid.NewGuid().ToString();
+        private int _id = 0;
+        private string _refId = string.Empty;
         private ObjectStatus _objectStatus = ObjectStatus.None;
         private Vector3 _size = Vector3.one;
         private float _speed = 0f; // Instant hit, speed is for interface compatibility
@@ -25,7 +26,8 @@ namespace Seyren.Projectiles
         public string Type { get => _type; set => _type = value; }
         public float Speed { get => _speed; set => _speed = value; }
         public float LifeTime { get => _lifeTime; set => _lifeTime = value; }
-        public string ID => _id;
+        public int ID => _id;
+        public string RefID => _refId;
         public ObjectStatus ObjectStatus { get => _objectStatus; set => _objectStatus = value; }
         public Vector3 Location => location;
         public Vector3 Size { get => _size; set => _size = value; }
@@ -50,6 +52,11 @@ namespace Seyren.Projectiles
             this.rotation = Quaternion.LookRotation(direction);
             this.maxDistance = maxDistance;
             IsActive = true;
+            
+            // Initialize RefID with UUID and ID from RefID hash
+            _refId = Guid.NewGuid().ToString();
+            _id = _refId.GetHashCode();
+            if (_id < 0) _id = -_id; // Ensure positive
 
             // Trigger OnStart event before performing the raycast
             OnStart?.Invoke(this);

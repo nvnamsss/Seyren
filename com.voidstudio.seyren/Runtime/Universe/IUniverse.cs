@@ -1,11 +1,14 @@
+using System;
+using System.Collections.Generic;
 using Seyren.System.Abilities;
 using Seyren.System.Damages;
 using Seyren.System.Common;
 using Seyren.System.Units;
+using Seyren.System.Items;
+using Seyren.System.Buffs;
 using UnityEngine;
 using Seyren.System.Knockup;
 using Seyren.System.Displacement;
-using Seyren.System.Buffs;
 using Seyren.Gameplay;
 
 namespace Seyren.Universe
@@ -56,12 +59,38 @@ namespace Seyren.Universe
         public DamageOverTimeManager DamageOverTimeManager { get; set; }
         public IOnHitProcManager ProcManager { get; set; }
         private CoreGameplay gameplay;
+        private Dictionary<Type, object> _idGenerators;
 
         public Universe(ITime time, ISpace space)
         {
             this.Time = time;
             this.Space = space;
             this.DamageOverTimeManager = new DamageOverTimeManager();
+            this._idGenerators = new Dictionary<Type, object>();
+            
+            // Initialize ID generators for all major entity types
+            GetIdGenerator<IUnit>();
+            GetIdGenerator<IItem>();
+            GetIdGenerator<IBuff>();
+            GetIdGenerator<Ability>();
+            GetIdGenerator<DamageOverTime>();
+        }
+
+        /// <summary>
+        /// Gets the ID generator for the specified entity type.
+        /// Creates a new generator if one doesn't exist yet.
+        /// </summary>
+        /// <typeparam name="T">The entity type.</typeparam>
+        /// <returns>The ID generator for type T.</returns>
+        public IIdGenerator<T> GetIdGenerator<T>() where T : class
+        {
+            Type key = typeof(T);
+            if (!_idGenerators.TryGetValue(key, out var generator))
+            {
+                generator = new AutoIncrementIdGenerator<T>();
+                _idGenerators[key] = generator;
+            }
+            return (IIdGenerator<T>)generator;
         }
 
         public void Initialize()

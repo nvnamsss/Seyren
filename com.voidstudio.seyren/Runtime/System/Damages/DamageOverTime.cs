@@ -11,7 +11,7 @@ namespace Seyren.System.Damages
         /// <summary>
         /// Unique identifier for this DOT effect
         /// </summary>
-        public string Id { get; }
+        public int Id { get; }
 
         /// <summary>
         /// The source unit that applied this DOT effect
@@ -76,7 +76,7 @@ namespace Seyren.System.Damages
         /// <summary>
         /// Create a new damage over time effect
         /// </summary>
-        public DamageOverTime(string id, IUnit source, IUnit target, float damagePerTick, 
+        public DamageOverTime(int id, IUnit source, IUnit target, float damagePerTick, 
             DamageType damageType, float duration, float tickInterval)
         {
             Id = id;

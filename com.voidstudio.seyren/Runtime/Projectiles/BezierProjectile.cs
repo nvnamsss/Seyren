@@ -10,7 +10,8 @@ namespace Seyren.Projectiles
         private string _type;
         private float _speed;
         private float _lifeTime;
-        private string _id;
+        private int _id = 0;
+        private string _refId = string.Empty;
         private ObjectStatus _objectStatus;
         private bool _isActive;
         private Vector3 _location;
@@ -26,7 +27,8 @@ namespace Seyren.Projectiles
         public string Type { get => _type; set => _type = value; }
         public float Speed { get => _speed; set => _speed = value; }
         public float LifeTime { get => _lifeTime; set => _lifeTime = value; }
-        public string ID => _id;
+        public int ID => _id;
+        public string RefID => _refId;
         public ObjectStatus ObjectStatus { get => _objectStatus; set => _objectStatus = value; }
         public bool IsActive => _isActive;
         public Vector3 Location => _location;
@@ -61,6 +63,11 @@ namespace Seyren.Projectiles
             _isActive = true;
             _rotation = Quaternion.identity;
             _size = Vector3.one;
+            
+            // Initialize RefID with UUID and ID from RefID hash
+            _refId = Guid.NewGuid().ToString();
+            _id = _refId.GetHashCode();
+            if (_id < 0) _id = -_id; // Ensure positive
             
             // Initialize Bezier curve
             _controlPoints = new Vector3[] { startPoint, controlPoint1, controlPoint2, endPoint };

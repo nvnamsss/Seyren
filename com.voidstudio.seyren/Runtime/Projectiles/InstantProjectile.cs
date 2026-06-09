@@ -11,8 +11,10 @@ namespace Seyren.Projectiles
         public float Speed { get => _speed; set => _speed = value; }
         public float LifeTime { get => _lifeTime; set => _lifeTime = value; }
 
-        public string ID => _id;
-        private string _id = Guid.NewGuid().ToString();
+        public int ID => _id;
+        public string RefID => _refId;
+        private int _id = 0;
+        private string _refId = string.Empty;
 
         public ObjectStatus ObjectStatus { get => _objectStatus; set => _objectStatus = value; }
 
@@ -41,6 +43,11 @@ namespace Seyren.Projectiles
         {
             this.gameObject = gameObject;
             IsActive = true;
+            
+            // Initialize RefID with UUID and ID from RefID hash
+            _refId = Guid.NewGuid().ToString();
+            _id = _refId.GetHashCode();
+            if (_id < 0) _id = -_id; // Ensure positive
         }
 
         public void Loop(ITime time)

@@ -49,7 +49,7 @@ namespace Seyren.System.Knockup
         public event Action<IUnit> OnKnockupStarted;
         public event Action<IUnit> OnKnockupEnded;
 
-        private Dictionary<string, KnockupInstance> targets = new Dictionary<string, KnockupInstance>();
+        private Dictionary<int, KnockupInstance> targets = new Dictionary<int, KnockupInstance>();
         private IKnockupMotion defaultKnockupMotion;
 
         public KnockupSystem() : this(new SinusoidalKnockupMotion())
@@ -111,7 +111,7 @@ namespace Seyren.System.Knockup
                 return;
             }
 
-            List<string> toRemove = new List<string>();
+            List<int> toRemove = new List<int>();
 
             foreach (KnockupInstance instance in targets.Values)
             {
@@ -124,7 +124,7 @@ namespace Seyren.System.Knockup
                 }
             }
 
-            foreach (string id in toRemove)
+            foreach (int id in toRemove)
             {
                 KnockupInstance instance = targets[id];
                 Reset(instance.data);

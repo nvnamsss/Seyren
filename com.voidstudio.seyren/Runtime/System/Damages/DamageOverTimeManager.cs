@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Seyren.System.Units;
 using Seyren.Universe;
@@ -13,12 +14,12 @@ namespace Seyren.System.Damages
         private Dictionary<IUnit, List<DamageOverTime>> _activeEffectsByUnit;
         
         // Dictionary to track DOTs by unique ID (for reference and stacking)
-        private Dictionary<string, DamageOverTime> _activeEffectsById;
+        private Dictionary<int, DamageOverTime> _activeEffectsById;
 
         public DamageOverTimeManager()
         {
             _activeEffectsByUnit = new Dictionary<IUnit, List<DamageOverTime>>();
-            _activeEffectsById = new Dictionary<string, DamageOverTime>();
+            _activeEffectsById = new Dictionary<int, DamageOverTime>();
         }
 
         /// <summary>
@@ -28,10 +29,13 @@ namespace Seyren.System.Damages
             DamageType damageType, float duration, float tickInterval, bool isStackable = false, int maxStacks = 1)
         {
             // Generate a unique instance ID if this is stackable
-            string instanceId = id;
+            int instanceId = target.ID;
             if (isStackable)
             {
-                instanceId = $"{id}_{source.ID}_{target.ID}";
+                // For stackable effects, use a hash of source + target + effect type
+                // This ensures different sources can stack the same effect
+                instanceId = global::System.HashCode.Combine(id.GetHashCode(), source.ID, target.ID);
+                if (instanceId < 0) instanceId = -instanceId; // Ensure positive
             }
 
             // Check if this effect already exists
@@ -45,7 +49,7 @@ namespace Seyren.System.Damages
                 return existingEffect;
             }
 
-            // Create new DOT effect
+            // Create new DOT effect (using the computed instance ID)
             var effect = new DamageOverTime(instanceId, source, target, damagePerTick, damageType, duration, tickInterval)
             {
                 IsStackable = isStackable,
@@ -126,7 +130,7 @@ namespace Seyren.System.Damages
         /// <summary>
         /// Remove a specific effect by its ID
         /// </summary>
-        public bool RemoveEffect(string effectId)
+        public bool RemoveEffect(int effectId)
         {
             if (_activeEffectsById.TryGetValue(effectId, out DamageOverTime effect))
             {
