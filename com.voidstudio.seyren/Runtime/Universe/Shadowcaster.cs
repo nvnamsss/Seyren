@@ -22,6 +22,7 @@ namespace Seyren.Universe
             this.origin = origin;
         }
 
+        /// <summary>A tile of the quadrant, (depth, column), on the grid.</summary>
         public Vector2Int Transform(Vector2Int tile)
         {
             Vector2Int transformed = Vector2Int.zero;
@@ -46,64 +47,25 @@ namespace Seyren.Universe
     }
 
 
-    class Row
+    struct Row
     {
-        public int Depth { get; set; }
-        public float StartSlope { get; set; }
-        public float EndSlope { get; set; }
+        public int Depth;
+        public float StartSlope;
+        public float EndSlope;
 
-        int maxDepth;
-
-        public Row(int depth, int maxDepth, float startSlope, float endSlope)
+        public Row(int depth, float startSlope, float endSlope)
         {
             Depth = depth;
             StartSlope = startSlope;
             EndSlope = endSlope;
-            this.maxDepth = maxDepth;
         }
 
-        public List<Vector2Int> Tiles()
-        {
-            List<Vector2Int> tiles = new List<Vector2Int>();
+        /// <summary>The first column of the row: the tiles whose centre is within its slopes, a tie taken.</summary>
+        public int MinColumn => Mathf.FloorToInt(Depth * StartSlope + 0.5f);
 
-            int min = RoundTiesUp(Depth * StartSlope);
-            int max = RoundTiesDown(Depth * EndSlope);
+        public int MaxColumn => Mathf.CeilToInt(Depth * EndSlope - 0.5f);
 
-            for (int i = min; i < max + 1; i++)
-            {
-                tiles.Add(new Vector2Int(Depth, i));
-            }
-
-            if (EndSlope == 1)
-            {
-                tiles.RemoveAt(tiles.Count - 1);
-            }
-
-            return tiles;
-        }
-
-
-        public Row Next()
-        {
-            return new Row(Depth + 1, maxDepth, StartSlope, EndSlope);
-        }
-
-
-        public bool IsProceedable()
-        {
-            return Depth < maxDepth;
-        }
-
-        int RoundTiesUp(float n)
-        {
-            return Mathf.FloorToInt(n + 0.5f);
-        }
-
-        int RoundTiesDown(float n)
-        {
-            return Mathf.CeilToInt(n - 0.5f);
-        }
-
+        public Row Next() => new Row(Depth + 1, StartSlope, EndSlope);
     }
 
     public class LightSource {
@@ -153,63 +115,86 @@ namespace Seyren.Universe
         Obstacle = 2,
     }
 
+    /// <summary>
+    /// Field of view on a grid by symmetric shadowcasting (https://www.albertford.com/shadowcasting): each light source reveals the tiles
+    /// within its radius that it has a line to, and an obstacle hides what is behind it. An obstacle of height 0 (the default) blocks every
+    /// source; one with a height blocks only a source lower than it. A tile is at (x, y), x below the width and y below the height.
+    /// </summary>
     public class Shadowcaster
     {
-        // Map map;
-        // Light sources
         int width;
         int height;
         Dictionary<string, LightSource> lightSources;
-        Dictionary<string, Obstacle> obstacles;
-        // Dictionary<string, Vector2Int> lightSources;
-        // Obstacles
         Tile[,] grid;
+        // Whether a source sees the tile, obstacles too (a wall's face is seen); a revealed floor tile is also Revealed.
+        bool[,] lit;
         Color[] colors;
+        // The rows still to scan, reused from one quadrant to the next.
+        readonly Stack<Row> rows = new Stack<Row>();
 
         public Shadowcaster(int width, int height)
         {
-            // this.map = map;
             this.width = width;
             this.height = height;
             grid = new Tile[width, height];
+            lit = new bool[width, height];
             for (int x = 0; x < width; x++)
             {
                 for (int y = 0; y < height; y++)
                 {
-                    grid[y, x] = new Tile(TileType.Hidden, 0);
+                    grid[x, y] = new Tile(TileType.Hidden, 0);
                 }
             }
 
             lightSources = new Dictionary<string, LightSource>();
         }
-        
+
+        public int Width => width;
+
+        public int Height => height;
+
         public void RegisterLightSource(LightSource lightSource)
         {
             lightSources.Add(lightSource.ID, lightSource);
         }
-
-        // public void UpdateLightSource(string id, int x, int y)
-        // {
-        //     lightSources[id] = new Vector2Int(x, y);
-        // }
 
         public void UnregisterLightSource(string id)
         {
             lightSources.Remove(id);
         }
 
-        public void AddObstacle(int x, int y, int size)
+        public void ClearLightSources()
         {
-            // grid[x, y] = 2;
+            lightSources.Clear();
+        }
+
+        /// <summary>Makes the square of tiles from (x - size, y - size) to (x + size, y + size) an obstacle of the height (0 blocks every source).</summary>
+        public void AddObstacle(int x, int y, int size, float obstacleHeight = 0)
+        {
             for (int i = x - size; i <= x + size; i++)
             {
                 for (int j = y - size; j <= y + size; j++)
                 {
-                    if (i < 0 || i >= width || j < 0 || j >= height)
+                    if (!InGrid(i, j))
                     {
                         continue;
                     }
                     grid[i, j].Type = TileType.Obstacle;
+                    grid[i, j].Height = obstacleHeight;
+                }
+            }
+        }
+
+        /// <summary>Makes every tile floor again, and hidden.</summary>
+        public void ClearObstacles()
+        {
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    grid[x, y].Type = TileType.Hidden;
+                    grid[x, y].Height = 0;
+                    lit[x, y] = false;
                 }
             }
         }
@@ -219,11 +204,18 @@ namespace Seyren.Universe
             return grid[x, y];
         }
 
+        /// <summary>Whether a source saw the tile at the last <see cref="Compute"/>, an obstacle's included; false outside the grid.</summary>
+        public bool IsVisible(int x, int y)
+        {
+            return InGrid(x, y) && lit[x, y];
+        }
+
         public void Reset() {
             for (int x = 0; x < width; x++)
             {
                 for (int y = 0; y < height; y++)
                 {
+                    lit[x, y] = false;
                     if (grid[x, y].Type != TileType.Obstacle)
                     {
                         grid[x, y].Type = TileType.Hidden;
@@ -231,35 +223,36 @@ namespace Seyren.Universe
                 }
             }
         }
-        
-            public Color[] GetColors(float fogPlaneAlpha)
-            {
-                if (colors == null)
-                {
-                    colors = new Color[width * height];
-                }
 
+        /// <summary>
+        /// The fog over each tile, row by row from y 0 (a texture's order, x + y * width): clear where a source sees, dark with the alpha
+        /// where none does. The array is reused.
+        /// </summary>
+        public Color[] GetColors(float fogPlaneAlpha)
+        {
+            if (colors == null)
+            {
+                colors = new Color[width * height];
+            }
+
+            for (int y = 0; y < height; y++)
+            {
                 for (int x = 0; x < width; x++)
                 {
-                    for (int y = 0; y < height; y++)
-                    {
-                        int visibility = (int)grid[y, x].Type;
-                        if (visibility == 2) {
-                            visibility = 0;
-                        }
+                    int visibility = lit[x, y] ? 1 : 0;
 
-                        // The reason that the darker side is the revealed ones is to let users customize fog's color
-                        colors[x * height + y] =
-                        new Color(
-                            1 - visibility,
-                            1 - visibility,
-                            1 - visibility,
-                            (1 - visibility) * fogPlaneAlpha);
-                    }
+                    // The reason that the darker side is the revealed ones is to let users customize fog's color
+                    colors[x + y * width] =
+                    new Color(
+                        1 - visibility,
+                        1 - visibility,
+                        1 - visibility,
+                        (1 - visibility) * fogPlaneAlpha);
                 }
-
-                return colors;
             }
+
+            return colors;
+        }
 
         public void Compute()
         {
@@ -269,137 +262,107 @@ namespace Seyren.Universe
             }
         }
 
-        private void ComputeFOV(Vector2Int origin, int lightRadius, int height)
+        private void ComputeFOV(Vector2Int origin, int lightRadius, int sourceHeight)
         {
             Reveal(origin);
-            // return;
             for (int i = 0; i < 4; i++)
             {
-                Quadrant.Direction direction = (Quadrant.Direction)i;
-                Quadrant quadrant = new Quadrant(direction, origin);
+                Quadrant quadrant = new Quadrant((Quadrant.Direction)i, origin);
 
-                Stack<Row> rows = new Stack<Row>();
-                rows.Push(new Row(1, lightRadius, -1f, 1f));
+                rows.Clear();
+                rows.Push(new Row(1, -1f, 1f));
 
                 while (rows.Count > 0)
                 {
                     Row row = rows.Pop();
-                    Vector2Int? prevTile = null;
-                    List<Vector2Int> tiles = row.Tiles();
-                    foreach (Vector2Int tile in tiles)
+                    if (row.Depth > lightRadius)
                     {
-                        // Debug.Log(tile.x + " " + tile.y + " " + Slope(tile));
-                        if (IsWall(quadrant, tile, height) || IsSymmetric(row, tile))
+                        continue;
+                    }
+
+                    bool hasPrev = false;
+                    bool prevWall = false;
+                    int max = row.MaxColumn;
+                    for (int column = row.MinColumn; column <= max; column++)
+                    {
+                        Vector2Int tile = new Vector2Int(row.Depth, column);
+                        bool wall = IsWall(quadrant, tile, sourceHeight);
+                        if (wall || IsSymmetric(row, tile))
                         {
-                            // Debug.Log("Reveal");
                             Reveal(quadrant, tile, lightRadius);
                         }
 
-                        if (IsWall(quadrant, prevTile, height) && IsFloor(quadrant, tile))
+                        if (hasPrev && prevWall && !wall)
                         {
                             row.StartSlope = Slope(tile);
                         }
 
-                        if (IsFloor(quadrant, prevTile) && IsWall(quadrant, tile, height))
+                        if (hasPrev && !prevWall && wall)
                         {
-                            if (row.IsProceedable())
-                            {
-                                Row nextRow = row.Next();
-                                nextRow.EndSlope = Slope(tile);
-                                // Debug.Log(nextRow.Depth + " " + nextRow.StartSlope + " " + nextRow.EndSlope);
-                                rows.Push(nextRow);
-                            }
-
-
+                            Row next = row.Next();
+                            next.EndSlope = Slope(tile);
+                            rows.Push(next);
                         }
 
-                        prevTile = tile;
+                        hasPrev = true;
+                        prevWall = wall;
                     }
 
-                    if (IsFloor(quadrant, prevTile))
+                    if (hasPrev && !prevWall)
                     {
-                        // Debug.Log("Push");
-                        if (row.IsProceedable())
-                        {
-                            rows.Push(row.Next());
-                        }
+                        rows.Push(row.Next());
                     }
                 }
             }
         }
 
-        private float Slope(Vector2Int tile)
+        private static float Slope(Vector2Int tile)
         {
             return ((2.0f * tile.y) - 1.0f) / (2.0f * tile.x);
         }
 
-        private bool IsWall(Quadrant quadrant, Vector2Int? tile, int height)
+        // Outside the grid is a wall: nothing is seen past its edge.
+        private bool IsWall(Quadrant quadrant, Vector2Int tile, int sourceHeight)
         {
-            if (!tile.HasValue)
+            Vector2Int location = quadrant.Transform(tile);
+            if (!InGrid(location.x, location.y))
             {
-                return false;
+                return true;
             }
 
-            Vector2Int location = quadrant.Transform(tile.Value);
-            if (location.x < 0 || location.x >= width || location.y < 0 || location.y >= height)
-            {
-                return false;
-            }
-
-            return height < grid[location.x, location.y].Height && grid[location.x, location.y].Type == TileType.Obstacle;
+            Tile cell = grid[location.x, location.y];
+            return cell.Type == TileType.Obstacle && (cell.Height <= 0 || sourceHeight < cell.Height);
         }
 
-        private bool IsFloor(Quadrant quadrant, Vector2Int? tile)
+        private bool InGrid(int x, int y)
         {
-            if (!tile.HasValue)
-            {
-                return false;
-            }
-
-            Vector2Int location = quadrant.Transform(tile.Value);
-            if (location.x < 0 || location.x >= width || location.y < 0 || location.y >= height)
-            {
-                return false;
-            }
-
-            return height > grid[location.x, location.y].Height || grid[location.x, location.y].Type != TileType.Obstacle;
+            return x >= 0 && x < width && y >= 0 && y < height;
         }
 
         private void Reveal(Vector2Int location) {
-            if (location.x < 0 || location.x >= width || location.y < 0 || location.y >= height)
+            if (!InGrid(location.x, location.y))
             {
                 return;
             }
 
-            if (grid[location.x, location.y].Type == TileType.Obstacle)
+            lit[location.x, location.y] = true;
+            if (grid[location.x, location.y].Type != TileType.Obstacle)
             {
-                return;
+                grid[location.x, location.y].Type = TileType.Revealed;
             }
-
-            grid[location.x, location.y].Type = TileType.Revealed;
         }
-        private void Reveal(Quadrant quadrant, Vector2Int? tile, int sightRange)
+
+        private void Reveal(Quadrant quadrant, Vector2Int tile, int sightRange)
         {
-            if (tile.Value.magnitude > sightRange)
+            if (tile.sqrMagnitude > sightRange * sightRange)
             {
                 return;
             }
 
-            Vector2Int location = quadrant != null ? quadrant.Transform(tile.Value) : tile.Value;
-            if (location.x < 0 || location.x >= width || location.y < 0 || location.y >= height)
-            {
-                return;
-            }
-
-            if (grid[location.x, location.y].Type == TileType.Obstacle)
-            {
-                return;
-            }
-
-            grid[location.x, location.y].Type = TileType.Revealed;
+            Reveal(quadrant.Transform(tile));
         }
 
-        private bool IsSymmetric(Row row, Vector2Int tile)
+        private static bool IsSymmetric(Row row, Vector2Int tile)
         {
             return tile.y >= row.Depth * row.StartSlope
                 && tile.y <= row.Depth * row.EndSlope;
