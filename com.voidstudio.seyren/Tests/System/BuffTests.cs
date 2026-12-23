@@ -637,6 +637,8 @@ namespace Seyren.Tests.System
         public float GetDuration() => duration;
         public float GetRemainingTime() => remainingTime;
         public bool IsExpired() => remainingTime <= 0f;
+        public bool CanInterrupt => false;
+        public Action<IUnit> OnInterruptCallback { get; set; }
 
         /// <summary>
         /// Applies this buff to the specified target unit

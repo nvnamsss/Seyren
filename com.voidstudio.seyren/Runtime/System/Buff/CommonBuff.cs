@@ -1,6 +1,7 @@
 using UnityEngine;
 using Seyren.System.Units;
 using Seyren.System.States;
+using System;
 
 namespace Seyren.System.Buffs
 {
@@ -28,6 +29,8 @@ namespace Seyren.System.Buffs
         public virtual float GetDuration() => duration;
         public virtual float GetRemainingTime() => remainingTime;
         public virtual bool IsExpired() => remainingTime <= 0f;
+        public virtual bool CanInterrupt => false;
+        public virtual Action<IUnit> OnInterruptCallback { get; set; }
 
         /// <summary>
         /// Applies this buff to the specified target unit

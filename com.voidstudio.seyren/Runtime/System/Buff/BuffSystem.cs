@@ -60,6 +60,12 @@ namespace Seyren.System.Buffs
             
             // Let the buff handle its own application logic
             buff.ApplyBuffToUnit(target);
+            
+            // If this buff can interrupt actions, invoke its interrupt callback
+            if (buff.CanInterrupt && buff.OnInterruptCallback != null)
+            {
+                buff.OnInterruptCallback.Invoke(target);
+            }
         }
 
         /// <summary>

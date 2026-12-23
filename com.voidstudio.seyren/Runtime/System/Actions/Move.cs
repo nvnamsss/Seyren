@@ -24,6 +24,7 @@ namespace Seyren.System.Actions
         public event GameEventHandler<IAction> OnStarted;
         public event GameEventHandler<IAction> OnStopped;
         public event GameEventHandler<IAction> OnCompleted;
+        public event GameEventHandler<IAction> OnCancelled;
         private IUnit unit;
         private Vector3 target;
 
@@ -67,6 +68,13 @@ namespace Seyren.System.Actions
         public void Stop()
         {
             onComplete();
+        }
+
+        public void Cancel()
+        {
+            completed = true;
+            OnCancelled?.Invoke(this);
+            Stop();
         }
 
         private void onComplete()
