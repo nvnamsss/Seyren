@@ -51,7 +51,9 @@ namespace Seyren.System.Abilities
         {
             for (int i = 0; i < _vfxChain.Count; i++)
             {
+                Debug.Log($"[GraphAbility] Resolving visual for key '{key}' with handler {_vfxChain[i].GetType().Name}");
                 GameObject go = _vfxChain[i].CreateVisual(key, ctx);
+                Debug.Log($"[GraphAbility] Handler {_vfxChain[i].GetType().Name} returned {(go != null ? go.name : "null")}");
                 if (go != null) return go;
             }
             return null;
@@ -71,6 +73,7 @@ namespace Seyren.System.Abilities
         /// </summary>
         protected void NotifyCompleted(string key, object entity, AbilityGraphContext ctx)
         {
+            Debug.Log($"[GraphAbility] Notifying entity completed for key '{key}' with entity '{entity}'");
             for (int i = 0; i < _vfxChain.Count; i++)
                 if (_vfxChain[i].OnEntityCompleted(key, entity, ctx)) return;
         }
@@ -89,9 +92,19 @@ namespace Seyren.System.Abilities
 
             AbilityGraph graph = BuildGraph(data);
 
+            // Apply ability-level modifiers (configured at ability creation time)
             for (int i = 0; i < _modifiers.Count; i++)
             {
                 graph = _modifiers[i].Apply(graph, data);
+            }
+
+            // Apply per-cast modifiers (passed in context, only affect this cast)
+            if (data.modifiers != null && data.modifiers.Count > 0)
+            {
+                for (int i = 0; i < data.modifiers.Count; i++)
+                {
+                    graph = data.modifiers[i].Apply(graph, data);
+                }
             }
 
             var graphContext = new AbilityGraphContext(data, universe);
@@ -116,10 +129,9 @@ namespace Seyren.System.Abilities
 
         protected override void TickEffect(ITime time)
         {
-            float dt = time.DeltaTime;
             for (int i = _instances.Count - 1; i >= 0; i--)
             {
-                _instances[i].Tick(dt);
+                _instances[i].Tick(time);
                 if (!_instances[i].IsActive)
                     _instances.RemoveAt(i);
             }

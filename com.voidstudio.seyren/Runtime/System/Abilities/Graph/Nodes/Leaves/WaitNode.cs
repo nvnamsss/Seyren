@@ -1,3 +1,5 @@
+using Seyren.Universe;
+
 namespace Seyren.System.Abilities
 {
     /// <summary>
@@ -13,9 +15,9 @@ namespace Seyren.System.Abilities
             _duration = duration;
         }
 
-        public NodeState Tick(AbilityGraphContext context, float deltaTime)
+        public NodeState Tick(AbilityGraphContext context, ITime time)
         {
-            _elapsed += deltaTime;
+            _elapsed += time.DeltaTime;
             return _elapsed >= _duration ? NodeState.Success : NodeState.Running;
         }
     }

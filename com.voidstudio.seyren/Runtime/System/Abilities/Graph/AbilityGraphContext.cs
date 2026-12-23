@@ -46,6 +46,16 @@ namespace Seyren.System.Abilities
         public Action<string, object> OnEntityCompletedCallback;
 
         /// <summary>
+        /// Manually triggers the OnEntityCompletedCallback for an entity.
+        /// Use this when a non-projectile entity completes (e.g., a state object, buff timer).
+        /// Allows any node to trigger VFX completion handlers symmetrically with spawning.
+        /// </summary>
+        public void NotifyEntityCompleted(string entityKey, object entity)
+        {
+            OnEntityCompletedCallback?.Invoke(entityKey, entity);
+        }
+
+        /// <summary>
         /// Creates a graph context from an existing AbilityContext, copying all base fields.
         /// </summary>
         public AbilityGraphContext(AbilityContext src, Universe.Universe universe)

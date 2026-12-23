@@ -1,4 +1,5 @@
 using Seyren.System.Units;
+using Seyren.Universe;
 
 namespace Seyren.System.Abilities
 {
@@ -16,7 +17,7 @@ namespace Seyren.System.Abilities
         /// <summary>
         /// Advances the alive-time counter. Call once per tick from TickEffect.
         /// </summary>
-        void Tick(float deltaTime);
+        void Tick(ITime time);
 
         /// <summary>
         /// Stops this instance from producing further effects.

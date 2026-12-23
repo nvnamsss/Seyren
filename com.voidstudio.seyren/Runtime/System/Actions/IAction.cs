@@ -19,6 +19,7 @@ namespace Seyren.System.Actions
         event GameEventHandler<IAction> OnStarted;
         event GameEventHandler<IAction> OnStopped;
         event GameEventHandler<IAction> OnCompleted;
+        event GameEventHandler<IAction> OnCancelled;
         /// <summary>
         /// Condition to play action
         /// </summary>
@@ -33,6 +34,7 @@ namespace Seyren.System.Actions
         bool IsStarted { get; }
         void Start();
         void Stop();
+        void Cancel();
     }
 
 }

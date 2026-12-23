@@ -70,7 +70,7 @@ namespace Seyren.System.Inventories
                 new List<IItem> { item }, 1, Seyren.System.Inventory.ItemKind.Unique);
         }
 
-        public Seyren.System.Inventory.AddItemResult RemoveItem(string itemId)
+        public Seyren.System.Inventory.AddItemResult RemoveItem(int itemId)
         {
             var removed = new List<IItem>();
             for (int i = 0; i < slots.Length; i++)
@@ -84,11 +84,17 @@ namespace Seyren.System.Inventories
             return new Seyren.System.Inventory.AddItemResult(removed, removed.Count, Seyren.System.Inventory.ItemKind.Unique);
         }
 
-        public Seyren.System.Inventory.AddItemResult RemoveItem(IItem item) => RemoveItem(item?.ID);
+        public Seyren.System.Inventory.AddItemResult RemoveItem(IItem item)
+        {
+            if (item == null)
+                return new Seyren.System.Inventory.AddItemResult(new List<IItem>(), 0, Seyren.System.Inventory.ItemKind.Unique);
+            
+            return RemoveItem(item.ID);
+        }
 
         // ── Query ─────────────────────────────────────────────────────────
 
-        public bool ContainsItem(string itemId) => slots.Any(s => s != null && s.ID == itemId);
+        public bool ContainsItem(int itemId) => slots.Any(s => s != null && s.ID == itemId);
 
         public int GetItemCountByTypeID(IItem item) => GetItemCountByTypeID(item?.TypeId);
         public int GetItemCountByTypeID(string itemTypeId) =>
@@ -96,8 +102,12 @@ namespace Seyren.System.Inventories
 
         public bool CanAddItem(IItem item) => !IsFull;
 
-        public int FindItemSlot(IItem item) => FindItemSlot(item?.ID);
-        public int FindItemSlot(string itemId)
+        public int FindItemSlot(IItem item)
+        {
+            if (item == null) return -1;
+            return FindItemSlot(item.ID);
+        }
+        public int FindItemSlot(int itemId)
         {
             for (int i = 0; i < slots.Length; i++)
                 if (slots[i] != null && slots[i].ID == itemId) return i;

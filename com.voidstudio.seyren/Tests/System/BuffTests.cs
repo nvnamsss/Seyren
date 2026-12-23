@@ -477,16 +477,19 @@ namespace Seyren.Tests.System
     /// </summary>
     public class MockUnit : IUnit
     {
-        private readonly string id;
+        private int _id;
+        private string _refId;
         private readonly MockAttribute attribute;
 
         public MockUnit(string unitId)
         {
-            id = unitId;
+            _id = unitId.GetHashCode();
+            _refId = unitId;
             attribute = new MockAttribute();
         }
 
-        public string ID => id;
+        public int ID => _id;
+        public string RefID => _refId;
         public IAttribute Attribute => attribute;
         public IUnit Owner => null;
         public Force Force { get; set; }
@@ -494,7 +497,7 @@ namespace Seyren.Tests.System
         public Vector3 Location => Vector3.zero;
         public Vector3 Size { get; set; } = Vector3.one;
         public Quaternion Rotation => Quaternion.identity;
-        public string ReferenceID => id;
+
         public bool IsActive => true;
         public string UnitType => "MockUnit";
         public ActionQueue ActionQueue => null;
@@ -634,6 +637,8 @@ namespace Seyren.Tests.System
         public float GetDuration() => duration;
         public float GetRemainingTime() => remainingTime;
         public bool IsExpired() => remainingTime <= 0f;
+        public bool CanInterrupt => false;
+        public Action<IUnit> OnInterruptCallback { get; set; }
 
         /// <summary>
         /// Applies this buff to the specified target unit

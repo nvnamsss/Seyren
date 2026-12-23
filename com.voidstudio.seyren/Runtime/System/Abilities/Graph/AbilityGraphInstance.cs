@@ -1,4 +1,5 @@
 using Seyren.System.Units;
+using Seyren.Universe;
 
 namespace Seyren.System.Abilities
 {
@@ -24,12 +25,12 @@ namespace Seyren.System.Abilities
             _isActive = true;
         }
 
-        public void Tick(float deltaTime)
+        public void Tick(ITime time)
         {
             if (!_isActive) return;
 
-            _aliveTime += deltaTime;
-            NodeState result = _graph.EntryNode.Tick(_context, deltaTime);
+            _aliveTime += time.DeltaTime;
+            NodeState result = _graph.EntryNode.Tick(_context, time);
             if (result != NodeState.Running)
             {
                 _isActive = false;

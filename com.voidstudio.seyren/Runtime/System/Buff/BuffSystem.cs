@@ -21,9 +21,9 @@ namespace Seyren.System.Buffs
     public class BuffSystem : IBuffSystem
     {
         // Dictionary mapping unit ID to list of active buffs
-        private readonly Dictionary<string, List<IBuff>> _unitBuffs = new Dictionary<string, List<IBuff>>();
+        private readonly Dictionary<int, List<IBuff>> _unitBuffs = new Dictionary<int, List<IBuff>>();
         // Dictionary mapping unit ID to unit reference for proper cleanup
-        private readonly Dictionary<string, IUnit> _unitReferences = new Dictionary<string, IUnit>();
+        private readonly Dictionary<int, IUnit> _unitReferences = new Dictionary<int, IUnit>();
 
         /// <summary>
         /// Applies a buff to the specified unit
@@ -35,7 +35,7 @@ namespace Seyren.System.Buffs
             if (target == null || buff == null)
                 return;
 
-            string unitId = target.ID;
+            int unitId = target.ID;
 
             // Store unit reference for later use
             _unitReferences[unitId] = target;
@@ -60,6 +60,12 @@ namespace Seyren.System.Buffs
             
             // Let the buff handle its own application logic
             buff.ApplyBuffToUnit(target);
+            
+            // If this buff can interrupt actions, invoke its interrupt callback
+            if (buff.CanInterrupt && buff.OnInterruptCallback != null)
+            {
+                buff.OnInterruptCallback.Invoke(target);
+            }
         }
 
         /// <summary>
@@ -72,7 +78,7 @@ namespace Seyren.System.Buffs
             if (target == null || string.IsNullOrEmpty(buffId))
                 return;
 
-            string unitId = target.ID;
+            int unitId = target.ID;
 
             if (!_unitBuffs.ContainsKey(unitId))
                 return;
@@ -103,7 +109,7 @@ namespace Seyren.System.Buffs
             if (target == null || string.IsNullOrEmpty(buffId))
                 return false;
 
-            string unitId = target.ID;
+            int unitId = target.ID;
 
             if (!_unitBuffs.ContainsKey(unitId))
                 return false;
@@ -121,7 +127,7 @@ namespace Seyren.System.Buffs
             if (target == null)
                 return new List<IBuff>();
 
-            string unitId = target.ID;
+            int unitId = target.ID;
 
             if (!_unitBuffs.ContainsKey(unitId))
                 return new List<IBuff>();
@@ -136,11 +142,11 @@ namespace Seyren.System.Buffs
         /// <param name="deltaTime">Time elapsed since last update</param>
         public void Update(float deltaTime)
         {
-            var unitsToRemove = new List<string>();
+            var unitsToRemove = new List<int>();
 
             foreach (var kvp in _unitBuffs.ToList()) // ToList to avoid modification during iteration
             {
-                string unitId = kvp.Key;
+                int unitId = kvp.Key;
                 var buffs = kvp.Value;
                 var buffsToRemove = new List<IBuff>();
                 
@@ -207,7 +213,7 @@ namespace Seyren.System.Buffs
             if (target == null)
                 return;
 
-            string unitId = target.ID;
+            int unitId = target.ID;
 
             if (!_unitBuffs.ContainsKey(unitId))
                 return;

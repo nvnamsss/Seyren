@@ -1,3 +1,5 @@
+using Seyren.Universe;
+
 namespace Seyren.System.Abilities
 {
     /// <summary>
@@ -10,12 +12,12 @@ namespace Seyren.System.Abilities
         /// Advances the node by one tick.
         /// </summary>
         /// <param name="context">Shared runtime data for the current ability instance.</param>
-        /// <param name="deltaTime">Seconds elapsed since the last tick.</param>
+        /// <param name="time">Time provider for the current tick.</param>
         /// <returns>
         /// <see cref="NodeState.Running"/> if the node needs another tick,
         /// <see cref="NodeState.Success"/> if it completed successfully,
         /// <see cref="NodeState.Failure"/> if it failed.
         /// </returns>
-        NodeState Tick(AbilityGraphContext context, float deltaTime);
+        NodeState Tick(AbilityGraphContext context, ITime time);
     }
 }

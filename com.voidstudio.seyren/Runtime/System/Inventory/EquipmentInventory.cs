@@ -305,11 +305,8 @@ namespace Seyren.System.Inventories
             return RemoveItem(item.ID);
         }
 
-        public AddItemResult RemoveItem(string itemId)
+        public AddItemResult RemoveItem(int itemId)
         {
-            if (string.IsNullOrEmpty(itemId))
-                return new AddItemResult(new List<IItem>(), 0, ItemKind.Unique);
-
             var removedItems = new List<IItem>();
             int totalRemoved = 0;
 
@@ -336,19 +333,13 @@ namespace Seyren.System.Inventories
             return item != null && ContainsItem(item.ID);
         }
 
-        public bool ContainsItem(string itemId)
+        public bool ContainsItem(int itemId)
         {
-            if (string.IsNullOrEmpty(itemId))
-                return false;
-
             return equipmentSlots.Any(item => item != null && item.ID == itemId);
         }
 
-        public bool ContainsItem(string itemId, int quantity)
+        public bool ContainsItem(int itemId, int quantity)
         {
-            if (string.IsNullOrEmpty(itemId))
-                return false;
-
             int found = 0;
             foreach (var item in equipmentSlots)
             {
@@ -375,8 +366,7 @@ namespace Seyren.System.Inventories
             int count = 0;
             foreach (var item in equipmentSlots)
             {
-                if (item != null && 
-                    (item.ID == itemId || item.TypeId == itemId))
+                if (item != null && item.TypeId == itemId)
                 {
                     count += item.Count;
                 }
@@ -408,11 +398,8 @@ namespace Seyren.System.Inventories
             return item != null ? FindItemSlot(item.ID) : -1;
         }
 
-        public int FindItemSlot(string itemId)
+        public int FindItemSlot(int itemId)
         {
-            if (string.IsNullOrEmpty(itemId))
-                return -1;
-
             for (int i = 0; i < EQUIPMENT_SLOT_COUNT; i++)
             {
                 var item = equipmentSlots[i];
@@ -536,7 +523,7 @@ namespace Seyren.System.Inventories
         public List<IItem> GetUniqueItems()
         {
             var uniqueItems = new List<IItem>();
-            var seenIds = new HashSet<string>();
+            var seenIds = new HashSet<int>();
 
             foreach (var item in equipmentSlots)
             {
@@ -611,7 +598,7 @@ namespace Seyren.System.Inventories
             for (int i = 0; i < Math.Min(data.slots.Length, EQUIPMENT_SLOT_COUNT); i++)
             {
                 var slotData = data.slots[i];
-                if (slotData != null && !string.IsNullOrEmpty(slotData.itemId))
+                if (slotData != null && slotData.itemId != 0)
                 {
                     // Note: This would need to be connected to an item database
                     // to recreate items from their IDs

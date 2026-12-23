@@ -27,7 +27,8 @@ namespace Seyren.Projectiles
         public float arcHeight = 2f; // Maximum height of the arc
 
         private string _type = "Target";
-        private string _id = Guid.NewGuid().ToString();
+        private int _id = 0;
+        private string _refId = string.Empty;
         private ObjectStatus _objectStatus = ObjectStatus.None;
         private Vector3 _size = Vector3.one;
         private float totalDistance;
@@ -37,7 +38,8 @@ namespace Seyren.Projectiles
         public string Type { get => _type; set => _type = value; }
         public float Speed { get => speed; set => speed = value; }
         public float LifeTime { get => lifeTime; set => lifeTime = value; }
-        public string ID => _id;
+        public int ID => _id;
+        public string RefID => _refId;
         public ObjectStatus ObjectStatus { get => _objectStatus; set => _objectStatus = value; }
         public Vector3 Location => location;
         public Vector3 Size { get => _size; set => _size = value; }
@@ -74,6 +76,11 @@ namespace Seyren.Projectiles
             this.initialLifeTime = lifeTime;
             this.arcRate = Mathf.Clamp01(arcRate);
             this.arcHeight = arcHeight;
+            
+            // Initialize RefID with UUID and ID from RefID hash
+            _refId = Guid.NewGuid().ToString();
+            _id = _refId.GetHashCode();
+            if (_id < 0) _id = -_id; // Ensure positive
             
             // Calculate initial rotation to face target
             Vector3 initialDirection = (targetPosition - this.startPosition).normalized;

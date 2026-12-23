@@ -1,3 +1,5 @@
+using Seyren.Universe;
+
 namespace Seyren.System.Abilities
 {
     /// <summary>
@@ -31,7 +33,7 @@ namespace Seyren.System.Abilities
         /// <summary>Sets _fired = true. Call this from inside RegisterEvent's callback.</summary>
         protected void MarkFired() => _fired = true;
 
-        public NodeState Tick(AbilityGraphContext context, float deltaTime)
+        public NodeState Tick(AbilityGraphContext context, ITime time)
         {
             if (!_subscribed)
             {
@@ -42,7 +44,7 @@ namespace Seyren.System.Abilities
             if (!_fired)
                 return NodeState.Running;
 
-            return _child.Tick(context, deltaTime);
+            return _child.Tick(context, time);
         }
     }
 }

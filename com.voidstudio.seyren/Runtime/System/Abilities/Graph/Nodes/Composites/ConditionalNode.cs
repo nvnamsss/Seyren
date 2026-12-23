@@ -1,4 +1,5 @@
 using System;
+using Seyren.Universe;
 
 namespace Seyren.System.Abilities
 {
@@ -40,7 +41,7 @@ namespace Seyren.System.Abilities
             _falseNode = falseNode;
         }
 
-        public NodeState Tick(AbilityGraphContext context, float deltaTime)
+        public NodeState Tick(AbilityGraphContext context, ITime time)
         {
             if (!_evaluated)
             {
@@ -49,10 +50,10 @@ namespace Seyren.System.Abilities
             }
 
             if (_conditionResult)
-                return _trueNode.Tick(context, deltaTime);
+                return _trueNode.Tick(context, time);
 
             if (_falseNode != null)
-                return _falseNode.Tick(context, deltaTime);
+                return _falseNode.Tick(context, time);
 
             return NodeState.Failure;
         }

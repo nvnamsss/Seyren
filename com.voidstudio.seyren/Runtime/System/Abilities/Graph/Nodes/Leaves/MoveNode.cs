@@ -1,5 +1,6 @@
 using System;
 using Seyren.System.Units;
+using Seyren.Universe;
 using UnityEngine;
 
 namespace Seyren.System.Abilities
@@ -28,7 +29,7 @@ namespace Seyren.System.Abilities
             _arrivalThreshold = arrivalThreshold;
         }
 
-        public NodeState Tick(AbilityGraphContext context, float deltaTime)
+        public NodeState Tick(AbilityGraphContext context, ITime time)
         {
             IUnit entity = _entitySelector(context);
             if (entity == null) return NodeState.Failure;
@@ -40,7 +41,7 @@ namespace Seyren.System.Abilities
             if (distance <= _arrivalThreshold)
                 return NodeState.Success;
 
-            Vector3 next = Vector3.MoveTowards(current, destination, _speed * deltaTime);
+            Vector3 next = Vector3.MoveTowards(current, destination, _speed * time.DeltaTime);
             entity.Move(next);
 
             return NodeState.Running;

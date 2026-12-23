@@ -1,6 +1,7 @@
 using System;
 using Seyren.System.Damages;
 using Seyren.System.Units;
+using Seyren.Universe;
 
 namespace Seyren.System.Abilities
 {
@@ -23,7 +24,7 @@ namespace Seyren.System.Abilities
             _triggerType = triggerType;
         }
 
-        public NodeState Tick(AbilityGraphContext context, float deltaTime)
+        public NodeState Tick(AbilityGraphContext context, ITime time)
         {
             if (_fired) return NodeState.Success;
 

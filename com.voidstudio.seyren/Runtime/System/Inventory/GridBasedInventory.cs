@@ -35,7 +35,7 @@ namespace Seyren.System.Inventories
         private readonly int columns;
         private readonly IItem[,] cells;
         private readonly Dictionary<IItem, Cell> itemPositions;
-        private readonly Dictionary<string, IItem> itemIdMap;
+        private readonly Dictionary<int, IItem> itemIdMap;
         #endregion
 
         #region Properties
@@ -55,7 +55,7 @@ namespace Seyren.System.Inventories
             this.columns = columns;
             this.cells = new IItem[rows, columns];
             this.itemPositions = new Dictionary<IItem, Cell>();
-            this.itemIdMap = new Dictionary<string, IItem>();
+            this.itemIdMap = new Dictionary<int, IItem>();
         }
         #endregion
 
@@ -298,13 +298,8 @@ namespace Seyren.System.Inventories
             return new AddItemResult(newItemsCreated, totalAdded, ItemKind.Stackable, mergedIntoExisting);
         }
 
-        public AddItemResult RemoveItem(string itemId)
+        public AddItemResult RemoveItem(int itemId)
         {
-            if (string.IsNullOrEmpty(itemId))
-            {
-                return new AddItemResult(new List<IItem>(), 0, ItemKind.Unique);
-            }
-            
             IItem item = GetItemByID(itemId);
             if (item == null)
             {
@@ -320,12 +315,12 @@ namespace Seyren.System.Inventories
         }
 
 
-        public bool ContainsItem(string itemId)
+        public bool ContainsItem(int itemId)
         {
             return ContainsItemID(itemId);
         }
 
-        public bool ContainsItem(string itemId, int quantity)
+        public bool ContainsItem(int itemId, int quantity)
         {
             return GetItemCountByItemID(itemId) >= quantity;
         }
@@ -335,14 +330,14 @@ namespace Seyren.System.Inventories
             return itemPositions.Keys.Any(item => item.TypeId == itemTypeId);
         }
 
-        public bool ContainsItemID(string itemId)
+        public bool ContainsItemID(int itemId)
         {
-            return !string.IsNullOrEmpty(itemId) && itemIdMap.ContainsKey(itemId);
+            return itemIdMap.ContainsKey(itemId);
         }
 
-        public IItem GetItemByID(string itemId)
+        public IItem GetItemByID(int itemId)
         {
-            if (string.IsNullOrEmpty(itemId) || !itemIdMap.ContainsKey(itemId)) {
+            if (!itemIdMap.ContainsKey(itemId)) {
                 return null;
             }
                 
@@ -362,10 +357,8 @@ namespace Seyren.System.Inventories
                                .Sum(item => item.Count);
         }
 
-        public int GetItemCountByItemID(string itemId)
+        public int GetItemCountByItemID(int itemId)
         {
-            if (string.IsNullOrEmpty(itemId)) return 0;
-
             return itemPositions.Keys.Where(item => item.ID == itemId)
                                .Sum(item => item.Count);
         }
@@ -404,9 +397,9 @@ namespace Seyren.System.Inventories
             return pos.Row * columns + pos.Column;
         }
 
-        public int FindItemSlot(string itemId)
+        public int FindItemSlot(int itemId)
         {
-            if (string.IsNullOrEmpty(itemId) || !itemIdMap.ContainsKey(itemId))
+            if (!itemIdMap.ContainsKey(itemId))
                 return -1;
                 
             var item = itemIdMap[itemId];

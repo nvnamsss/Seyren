@@ -1,4 +1,5 @@
 using System;
+using Seyren.Universe;
 
 namespace Seyren.System.Abilities
 {
@@ -54,37 +55,47 @@ namespace Seyren.System.Abilities
             _maxCount = count;
             _duration = duration;
             _interval = interval;
-            _child = _childFactory();
+            _child = childFactory();
         }
 
-        public NodeState Tick(AbilityGraphContext context, float deltaTime)
+        public NodeState Tick(AbilityGraphContext context, ITime time)
         {
-            _timer += deltaTime;
+            // run child tick
+            NodeState result = _child.Tick(context, time);
+            _timer += time.DeltaTime;
 
-            if (_mode == LoopMode.Duration && _timer >= _duration)
-                return NodeState.Success;
-
-            if (_mode == LoopMode.Interval)
+            switch (_mode)
             {
-                _intervalTimer += deltaTime;
-                if (_intervalTimer < _interval)
-                    return NodeState.Running;
-                _intervalTimer -= _interval;
-            }
-
-            NodeState result = _child.Tick(context, deltaTime);
-
-            if (result == NodeState.Failure)
-                return NodeState.Failure;
-
-            if (result == NodeState.Success)
-            {
-                _currentCount++;
-
-                if (_mode == LoopMode.Count && _currentCount >= _maxCount)
-                    return NodeState.Success;
-
-                _child = _childFactory();
+                case LoopMode.Forever:
+                    if (result == NodeState.Failure)
+                        return NodeState.Failure;
+                    break;
+                case LoopMode.Count:
+                    if (result == NodeState.Failure)
+                        return NodeState.Failure;
+                    if (result == NodeState.Success)
+                    {
+                        _currentCount++;
+                        if (_currentCount >= _maxCount)
+                            return NodeState.Success;
+                        _child = _childFactory();
+                    }
+                    break;
+                case LoopMode.Duration:
+                    if (result == NodeState.Failure)
+                        return NodeState.Failure;
+                    if (result == NodeState.Success || _timer >= _duration)
+                        return NodeState.Success;
+                    break;
+                case LoopMode.Interval:
+                    if (result == NodeState.Failure)
+                        return NodeState.Failure;
+                    if (result == NodeState.Success || _intervalTimer >= _interval)
+                    {
+                        _intervalTimer = 0f;
+                        _child = _childFactory();
+                    }
+                    break;
             }
 
             return NodeState.Running;

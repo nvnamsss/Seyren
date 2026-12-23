@@ -30,7 +30,7 @@ namespace Seyren.System.Items
         /// <summary>
         /// Unique identifier for this specific item instance
         /// </summary>
-        string ID { get; set; }
+        int ID { get; set; }
         
         /// <summary>
         /// Type identifier that categorizes this item (e.g., "weapon", "armor", "consumable")
