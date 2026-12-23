@@ -1,7 +1,10 @@
 {
     "name": "Seyren",
     "rootNamespace": "",
-    "references": [],
+    "references": [
+        "MessagePack.Annotations",
+        "MessagePack"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
